@@ -2,10 +2,48 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/user.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   final User user;
 
   const ProfileScreen({super.key, required this.user});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _show42Cursus = true;
+
+  Map<String, dynamic>? get _selectedCursus {
+    final cursusList = widget.user.allCursusData;
+    if (cursusList.isEmpty) return null;
+
+    if (_show42Cursus) {
+      return cursusList.firstWhere(
+            (c) => c['cursus_id'] == 21,
+        orElse: () => cursusList.last,
+      );
+    } else {
+      return cursusList.firstWhere(
+            (c) => c['cursus_id'] == 9,
+        orElse: () => cursusList.first,
+      );
+    }
+  }
+
+  double get _currentLevel {
+    final cursus = _selectedCursus;
+    if (cursus == null) return 0.0;
+    return (cursus['level'] as num?)?.toDouble() ?? 0.0;
+  }
+
+  List<Skill> get _currentSkills {
+    final cursus = _selectedCursus;
+    if (cursus == null || cursus['skills'] == null) return [];
+    return (cursus['skills'] as List)
+        .map((s) => Skill.fromJson(s))
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,9 +51,8 @@ class ProfileScreen extends StatelessWidget {
       backgroundColor: const Color(0xFF1A1A1A),
       body: CustomScrollView(
         slivers: [
-          // Custom App Bar with gradient
           SliverAppBar(
-            expandedHeight: 280,
+            expandedHeight: 320,
             pinned: true,
             backgroundColor: const Color(0xFF1A1A1A),
             leading: IconButton(
@@ -26,8 +63,9 @@ class ProfileScreen extends StatelessWidget {
               background: _buildHeader(),
             ),
           ),
-
-          // Content
+          SliverToBoxAdapter(
+            child: _buildCursusToggle(),
+          ),
           SliverToBoxAdapter(
             child: Column(
               children: [
@@ -57,7 +95,6 @@ class ProfileScreen extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Geometric patterns
           Positioned(
             top: -50,
             right: -50,
@@ -82,73 +119,136 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ),
-
-          // Content
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: 60),
-
-                // Profile Picture
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 4),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.3),
-                        blurRadius: 20,
-                        spreadRadius: 5,
+          SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 40),
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 4),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.3),
+                            blurRadius: 20,
+                            spreadRadius: 5,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: CircleAvatar(
-                    radius: 70,
-                    backgroundColor: Colors.white,
-                    backgroundImage: user.imageUrl != null
-                        ? CachedNetworkImageProvider(user.imageUrl!)
-                        : null,
-                    child: user.imageUrl == null
-                        ? const Icon(Icons.person, size: 70, color: Color(0xFF00BFA5))
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Display Name
-                Text(
-                  user.displayName ?? user.login,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-
-                // Level Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(25),
-                    border: Border.all(color: Colors.white.withOpacity(0.3)),
-                  ),
-                  child: Text(
-                    'Level ${user.level.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      child: CircleAvatar(
+                        radius: 60,
+                        backgroundColor: Colors.white,
+                        backgroundImage: widget.user.imageUrl != null
+                            ? CachedNetworkImageProvider(widget.user.imageUrl!)
+                            : null,
+                        child: widget.user.imageUrl == null
+                            ? const Icon(Icons.person, size: 60, color: Color(0xFF00BFA5))
+                            : null,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                    Text(
+                      widget.user.displayName ?? widget.user.login,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(25),
+                        border: Border.all(color: Colors.white.withOpacity(0.3)),
+                      ),
+                      child: Text(
+                        'Level ${_currentLevel.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCursusToggle() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF2A2A2A),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: const Color(0xFF00BFA5).withOpacity(0.2),
+            width: 1,
+          ),
+        ),
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            Expanded(
+              child: _buildToggleButton(
+                '42 Cursus',
+                _show42Cursus,
+                    () => setState(() => _show42Cursus = true),
+              ),
+            ),
+            Expanded(
+              child: _buildToggleButton(
+                'Piscine',
+                !_show42Cursus,
+                    () => setState(() => _show42Cursus = false),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildToggleButton(String label, bool isSelected, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          gradient: isSelected
+              ? const LinearGradient(
+            colors: [Color(0xFF00BFA5), Color(0xFF26A69A)],
+          )
+              : null,
+          color: isSelected ? null : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: isSelected ? Colors.white : Colors.white.withOpacity(0.5),
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            fontSize: 14,
+          ),
+        ),
       ),
     );
   }
@@ -179,22 +279,22 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              _buildInfoRow(Icons.person_outline, 'Login', user.login),
-              _buildInfoRow(Icons.email_outlined, 'Email', user.email),
+              _buildInfoRow(Icons.person_outline, 'Login', widget.user.login),
+              _buildInfoRow(Icons.email_outlined, 'Email', widget.user.email),
               _buildInfoRow(
                 Icons.location_on_outlined,
                 'Location',
-                user.location ?? 'Unavailable',
+                widget.user.location ?? 'Unavailable',
               ),
               _buildInfoRow(
                 Icons.account_balance_wallet_outlined,
                 'Wallet',
-                '${user.wallet} ₳',
+                '${widget.user.wallet} ₳',
               ),
               _buildInfoRow(
                 Icons.check_circle_outline,
                 'Evaluation Points',
-                user.correctionPoints.toString(),
+                widget.user.correctionPoints.toString(),
               ),
             ],
           ),
@@ -246,7 +346,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildSkillsSection() {
-    if (user.skills.isEmpty) {
+    if (_currentSkills.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -275,7 +375,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              ...user.skills.map((skill) => _buildSkillItem(skill)),
+              ..._currentSkills.map((skill) => _buildSkillItem(skill)),
             ],
           ),
         ),
@@ -284,7 +384,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildSkillItem(Skill skill) {
-    final double percentage = (skill.level / 20 * 100).clamp(0, 100);
+    final percentage = (skill.level / 20 * 100).clamp(0.0, 100.0).toDouble();
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -294,12 +394,14 @@ class ProfileScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                skill.name,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  skill.name,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               Text(
@@ -358,7 +460,15 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildProjectsSection() {
-    if (user.projects.isEmpty) {
+    final cursusId = _show42Cursus ? 21 : 9;
+    final filteredProjects = widget.user.projects
+        .where((p) =>
+    p.status == 'finished' &&
+        p.cursusIds != null &&
+        p.cursusIds!.contains(cursusId))
+        .toList();
+
+    if (filteredProjects.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -387,9 +497,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              ...user.projects
-                  .where((p) => p.status == 'finished')
-                  .map((project) => _buildProjectItem(project)),
+              ...filteredProjects.map((project) => _buildProjectItem(project)),
             ],
           ),
         ),

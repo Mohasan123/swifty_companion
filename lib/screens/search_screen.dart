@@ -49,9 +49,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => ProfileScreen(user: user),
-          ),
+          MaterialPageRoute(builder: (context) => ProfileScreen(user: user)),
         );
       }
     } catch (e) {
@@ -61,7 +59,8 @@ class _SearchScreenState extends State<SearchScreen> {
           if (e.toString().contains('User not found')) {
             _errorMessage = 'User "$login" not found';
           } else if (e.toString().contains('CLIENT_ID')) {
-            _errorMessage = 'API credentials not configured.\nPlease check your .env file';
+            _errorMessage =
+                'API credentials not configured.\nPlease check your .env file';
           } else {
             _errorMessage = 'Network error. Please try again';
           }
@@ -115,11 +114,12 @@ class _SearchScreenState extends State<SearchScreen> {
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.search,
-                        size: 70,
-                        color: Colors.white,
-                      ),
+                      child: Image.asset('assets/1337logo.jpg'),
+                      // child: const Icon(
+                      //   Icons.search,
+                      //   size: 70,
+                      //   color: Colors.white,
+                      // ),
                     ),
                     const SizedBox(height: 50),
 
@@ -158,7 +158,10 @@ class _SearchScreenState extends State<SearchScreen> {
                       child: TextField(
                         controller: _searchController,
                         enabled: !_isLoading,
-                        style: const TextStyle(color: Colors.white, fontSize: 16),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                        ),
                         decoration: InputDecoration(
                           hintText: 'Enter student login...',
                           hintStyle: TextStyle(
@@ -212,18 +215,18 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                         child: _isLoading
                             ? const SpinKitThreeBounce(
-                          color: Colors.white,
-                          size: 24,
-                        )
+                                color: Colors.white,
+                                size: 24,
+                              )
                             : const Text(
-                          'SEARCH',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
+                                'SEARCH',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                  letterSpacing: 1.5,
+                                ),
+                              ),
                       ),
                     ),
 
@@ -278,10 +281,7 @@ class _SearchScreenState extends State<SearchScreen> {
       height: size,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            color.withOpacity(0.1),
-            color.withOpacity(0.05),
-          ],
+          colors: [color.withOpacity(0.1), color.withOpacity(0.05)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
